@@ -20,7 +20,8 @@ class CashRegister:
 
     def add_item(self, item, price, quantity=1):
         self.total += price * quantity
-        self.items.append(item)
+        for _ in range(quantity):
+            self.items.append(item)
         self.previous_transactions.append({
             "item": item,
             "price": price,
@@ -28,12 +29,14 @@ class CashRegister:
         })
 
     def apply_discount(self):
-        if not self.previous_transactions:
+        if not self.discount:
             print("There is no discount to apply.")
             return
-        
+
         discount_amount = self.total * (self.discount / 100)
         self.total -= discount_amount
+        formatted_total = int(self.total) if self.total.is_integer() else self.total
+        print(f"After the discount, the total comes to ${formatted_total}.")
 
     def void_last_transaction(self):
         if not self.previous_transactions:
@@ -42,6 +45,7 @@ class CashRegister:
 
         last_transaction = self.previous_transactions.pop()
         self.total -= last_transaction["price"] * last_transaction["quantity"]
-        
-        if last_transaction["item"] in self.items:
-            self.items.remove(last_transaction["item"])
+
+        for _ in range(last_transaction["quantity"]):
+            if last_transaction["item"] in self.items:
+                self.items.remove(last_transaction["item"])
